@@ -114,7 +114,8 @@ def main():
     
 
     
-    mqttc.loop_forever()
+    while True:
+        time.sleep(1)
 
 try:
     main()
