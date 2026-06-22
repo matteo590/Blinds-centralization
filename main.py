@@ -2,8 +2,8 @@ import logging
 import blind
 import paho.mqtt.client as mqtt
 import os
-
 import time
+from threading import Thread
 
 def get_logger(    
         LOG_FORMAT     = '%(asctime)s %(levelname)s [%(threadName)s] %(message)s',
@@ -37,8 +37,11 @@ def get_logger(
 
 
 
+AVAILABILITY_TOPIC = "mqtt-blinds/availability"
+
 def on_connect(client, userdata, flags, reason_code, properties):
     logger.info(f"Connected to mqtt with result code {reason_code}")
+    client.publish(AVAILABILITY_TOPIC, "online", retain=True)
     client.subscribe("cover/+/set")
     client.subscribe("cover/+/set_position")
     client.subscribe("homeassistant/status")
@@ -48,13 +51,13 @@ def on_message(client, userdata, msg):
     
     if(msg.topic=="homeassistant/status"):
         if(msg.payload==b"online"):
-            for i in blinds_list:
-                blinds_list[i].send_config()
-            mqttc.loop()
-            time.sleep(5)
-            for i in blinds_list:
-                blinds_list[i].send_state()
-            
+            def republish():
+                for i in blinds_list:
+                    blinds_list[i].send_config()
+                time.sleep(5)
+                for i in blinds_list:
+                    blinds_list[i].send_state()
+            Thread(target=republish, daemon=True).start()
         return
     
     parts = msg.topic.split("/")
@@ -62,7 +65,7 @@ def on_message(client, userdata, msg):
         logger.error(f"Invalid topic {msg.topic}")
         return
     if parts[1] not in blinds_list:
-        logger.error(f"Invalid blind {parts[2]}")
+        logger.error(f"Invalid blind {parts[1]}")
         return
     if parts[2] == "set":
         if msg.payload == b"OPEN":
@@ -85,6 +88,7 @@ def main():
     mqttc = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2) # type: ignore
     mqttc.on_connect = on_connect
     mqttc.on_message = on_message
+    mqttc.will_set(AVAILABILITY_TOPIC, "offline", retain=True)
     mqttc.connect("192.168.1.100", 1883, 60)
     mqttc.loop_start()
     

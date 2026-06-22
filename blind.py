@@ -85,8 +85,7 @@ class Blind:
         #calculate parameters
         pos = int(self.data["perc"])
         delta_step = abs(pos-int(target))
-        step_time=((int(self.data["time"])-0.2)/100)
-        step_time=step_time/1000
+        step_time = (int(self.data["time"]) / 1000 - 0.2) / 100
         
         logger.debug(f"delta_step:{delta_step} step_time: {step_time} pos:{pos} target{target}")
         pin = 0
@@ -192,7 +191,7 @@ class Blind:
         self.__load_json()
         config = self.loadConfig()
         logger.info(f"{self.name} sending data:{self.data['perc']}")
-        #Blind.mqttc.publish(config["position_topic"], self.data["perc"])
+        Blind.mqttc.publish(config["position_topic"], self.data["perc"])
         Blind.mqttc.publish(config["state_topic"], "open" if int(self.data["perc"])!=0 else "closed")
         
         
