@@ -1,5 +1,21 @@
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
 *.log
 *.err
 .claude/
+deploy.bat
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

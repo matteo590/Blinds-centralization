@@ -18,6 +18,7 @@
   "state_opening": "opening",
   "state_closed": "closed",
   "state_closing": "closing",
+  "availability_topic": "mqtt-blinds/availability",
   "payload_available": "online",
   "payload_not_available": "offline",
   "optimistic": false
