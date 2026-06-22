@@ -1,4 +1,5 @@
 import logging
+from logging.handlers import RotatingFileHandler
 import blind
 import paho.mqtt.client as mqtt
 import os
@@ -19,12 +20,12 @@ def get_logger(
     stream_handler.setFormatter(log_formatter)
     log.addHandler(stream_handler) """
 
-    file_handler_debug = logging.FileHandler(LOG_FILE_DEBUG, mode='a')
+    file_handler_debug = RotatingFileHandler(LOG_FILE_DEBUG, maxBytes=1_000_000, backupCount=1)
     file_handler_debug.setFormatter(log_formatter)
     file_handler_debug.setLevel(logging.DEBUG)
     log.addHandler(file_handler_debug)
 
-    file_handler_error = logging.FileHandler(LOG_FILE_ERROR, mode='a')
+    file_handler_error = RotatingFileHandler(LOG_FILE_ERROR, maxBytes=1_000_000, backupCount=1)
     file_handler_error.setFormatter(log_formatter)
     file_handler_error.setLevel(logging.ERROR)
     log.addHandler(file_handler_error)
