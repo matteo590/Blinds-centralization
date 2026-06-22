@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git -C Z:/Mqtt/Blinds status)",
+      "Bash(gh auth *)"
+    ]
+  }
+}

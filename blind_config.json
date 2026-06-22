@@ -1,0 +1,24 @@
+{
+  "name": "NAME",
+  "device":{
+      "name": "PythonMqtt",
+      "identifiers":"PythonMqtt"
+    },
+  "command_topic": "cover/NAME/set",
+  "state_topic": "cover/NAME/state",
+  "position_topic": "cover/NAME/position",
+  "set_position_topic": "cover/NAME/set_position",
+  "unique_id": "NAME",
+  "qos": 0,
+  "retain": false,
+  "payload_open": "OPEN",
+  "payload_close": "CLOSE",
+  "payload_stop": "STOP",
+  "state_open": "open",
+  "state_opening": "opening",
+  "state_closed": "closed",
+  "state_closing": "closing",
+  "payload_available": "online",
+  "payload_not_available": "offline",
+  "optimistic": false
+}
