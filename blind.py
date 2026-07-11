@@ -19,18 +19,28 @@ class Blind:
     @staticmethod
     def setupArduino():
         logger.debug("ArduinoSetup")
-        try:
-            Blind.__PORT = pyfirmata2.ArduinoMega.AUTODETECT
-            Blind.__board = pyfirmata2.ArduinoMega(Blind.__PORT)
-            logger.debug(f"Detected port:{Blind.__board.name}")            
-        except Exception as e:
-            logger.error(f"Error in opening serial: {e}")
-            raise e
+        port = os.environ.get("MEGA_PORT", "/tmp/ttyMEGA")
+        last_err = None
+        for attempt in range(5):
+            try:
+                logger.info(f"Connessione al Mega ({port}), tentativo {attempt+1}")
+                Blind.__PORT = port
+                Blind.__board = pyfirmata2.ArduinoMega(port)
+                logger.debug(f"Detected port:{Blind.__board.name}")
+                break
+            except Exception as e:
+                last_err = e
+                logger.error(f"Tentativo {attempt+1} fallito: {e}")
+                time.sleep(3)
+        else:
+            logger.error(f"Impossibile connettersi al Mega: {last_err}")
+            raise last_err
+
         logger.info("Serial opened, turning on relays boards")
         for i in range(35,52):
             Blind.__board.digital[i].write(True)
-        Blind.__board.digital[52].write(True) #activate the relay Blind.__board
-        Blind.__board.digital[53].write(True) #activate the relay Blind.__board
+        Blind.__board.digital[52].write(True)
+        Blind.__board.digital[53].write(True)
         logger.info("Arduino setted up")
     
 
